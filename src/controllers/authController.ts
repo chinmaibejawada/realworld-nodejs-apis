@@ -81,7 +81,7 @@ const getCurrentUser = async (req: Request, res: Response) => {
     if (!user) {
       return res.status(401).json({
         errors: {
-          token: [ERROR_MESSAGES.INVALID_TOKEN],
+          token: [ERROR_MESSAGES.IS_INVALID],
         },
       });
     }
@@ -111,7 +111,7 @@ const updateUser = async (req: Request, res: Response) => {
     if (!user) {
       return res.status(401).json({
         errors: {
-          token: [ERROR_MESSAGES.INVALID_TOKEN],
+          token: [ERROR_MESSAGES.IS_INVALID],
         },
       });
     }

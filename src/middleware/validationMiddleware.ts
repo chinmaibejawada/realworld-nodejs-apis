@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from "express";
+import { Request, Response, NextFunction, response } from "express";
 import { ERROR_MESSAGES } from "../constants/messages";
 
 const validateRegister = (req: Request, res: Response, next: NextFunction) => {
@@ -73,5 +73,48 @@ const validateUpdateUser = (
 
   next();
 };
+const validateProfile = (req: Request, res: Response, next: NextFunction) => {
+  const username = req.params.username as string;
+  if (!username || username.trim() === "") {
+    res.status(422).json({ errors: { username: [ERROR_MESSAGES.REQUIRED] } });
+  }
+  next();
+};
+const validatarticle = (req: Request, res: Response, next: NextFunction) => {
+  const errors: { [key: string]: string[] } = {};
 
-export { validateRegister, validateLogin, validateUpdateUser };
+  const { title, description, body, tagList } = req.body.article || {};
+
+  console.log("VALIDATION DATA:");
+  console.log("title:", title);
+  console.log("description:", description);
+  console.log("body:", body);
+  console.log("tagList:", tagList);
+
+  if (!title) {
+    errors.title = [ERROR_MESSAGES.REQUIRED];
+  }
+
+  if (!description) {
+    errors.description = [ERROR_MESSAGES.REQUIRED];
+  }
+
+  if (!body) {
+    errors.body = [ERROR_MESSAGES.REQUIRED];
+  }
+
+  if (Object.keys(errors).length > 0) {
+    console.log("heellllll");
+    return res.status(422).json({ errors });
+  }
+
+  next();
+};
+
+export {
+  validateRegister,
+  validateLogin,
+  validateUpdateUser,
+  validateProfile,
+  validatarticle,
+};

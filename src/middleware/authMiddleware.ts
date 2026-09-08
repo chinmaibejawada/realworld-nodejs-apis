@@ -4,7 +4,11 @@ import { ERROR_MESSAGES } from "../constants/messages";
 import env from "../config/env";
 
 const authenticate = (req: Request, res: Response, next: NextFunction) => {
+  console.log("getthhhhhhhhhhhhhh", req.body, req.headers, "getArticle");
+
   const authorization = req.headers.authorization;
+
+  console.log(authorization, "jvjjjjjjjjjjjjjjjjjjjjjjjjjj");
 
   if (!authorization) {
     return res.status(401).json({
@@ -19,7 +23,7 @@ const authenticate = (req: Request, res: Response, next: NextFunction) => {
   if (type !== "Token" || !token) {
     return res.status(401).json({
       errors: {
-        token: [ERROR_MESSAGES.INVALID_TOKEN],
+        token: [ERROR_MESSAGES.IS_INVALID],
       },
     });
   }
@@ -31,11 +35,15 @@ const authenticate = (req: Request, res: Response, next: NextFunction) => {
 
     res.locals.userId = decoded.userId;
 
+    console.log(decoded, res.locals.userId);
+
     next();
   } catch (error) {
+    console.log("getArticlechinmai@");
+
     return res.status(401).json({
       errors: {
-        token: [ERROR_MESSAGES.INVALID_TOKEN],
+        token: [ERROR_MESSAGES.IS_INVALID],
       },
     });
   }
