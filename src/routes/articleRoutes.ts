@@ -1,5 +1,6 @@
 import { Router } from "express";
 import authenticate from "../middleware/authMiddleware";
+import { optionallyAuthenticate } from "../middleware/authMiddleware";
 import {
   addComment,
   createArticleList,
@@ -10,7 +11,6 @@ import {
   getArticleBySlug,
   getArticleFeed,
   getComments,
-  //   getComments,
   unfavoriteArticle,
   updateArticle,
 } from "../controllers/articleController";
@@ -22,9 +22,9 @@ articleRouter.post(
   validatarticle,
   createArticleList,
 );
-articleRouter.get("/articles", getArticle);
+articleRouter.get("/articles", optionallyAuthenticate, getArticle);
 articleRouter.get("/articles/feed", authenticate, getArticleFeed);
-articleRouter.get("/articles/:slug", getArticleBySlug);
+articleRouter.get("/articles/:slug", optionallyAuthenticate, getArticleBySlug);
 articleRouter.put("/articles/:slug", authenticate, updateArticle);
 articleRouter.delete("/articles/:slug", authenticate, deleteArticle);
 articleRouter.post("/articles/:slug/favorite", authenticate, favoriteArticle);

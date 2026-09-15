@@ -1,5 +1,6 @@
-import { Request, Response, NextFunction, response } from "express";
+import { Request, Response, NextFunction } from "express";
 import { ERROR_MESSAGES } from "../constants/messages";
+import { sendValidationErrors } from "../utils/validation";
 
 const validateRegister = (req: Request, res: Response, next: NextFunction) => {
   const errors: Record<string, string[]> = {};
@@ -16,9 +17,8 @@ const validateRegister = (req: Request, res: Response, next: NextFunction) => {
   if (!password) {
     errors.password = [ERROR_MESSAGES.REQUIRED];
   }
-
-  if (Object.keys(errors).length > 0) {
-    return res.status(422).json({ errors });
+  if (sendValidationErrors(res, errors)) {
+    return;
   }
 
   next();
@@ -36,8 +36,8 @@ const validateLogin = (req: Request, res: Response, next: NextFunction) => {
     errors.password = [ERROR_MESSAGES.REQUIRED];
   }
 
-  if (Object.keys(errors).length > 0) {
-    return res.status(422).json({ errors });
+  if (sendValidationErrors(res, errors)) {
+    return;
   }
 
   next();
@@ -67,8 +67,8 @@ const validateUpdateUser = (
     errors.password = [ERROR_MESSAGES.PASSWORD_TOO_SHORT];
   }
 
-  if (Object.keys(errors).length > 0) {
-    return res.status(422).json({ errors });
+  if (sendValidationErrors(res, errors)) {
+    return;
   }
 
   next();
@@ -76,7 +76,9 @@ const validateUpdateUser = (
 const validateProfile = (req: Request, res: Response, next: NextFunction) => {
   const username = req.params.username as string;
   if (!username || username.trim() === "") {
-    res.status(422).json({ errors: { username: [ERROR_MESSAGES.REQUIRED] } });
+    return res
+      .status(422)
+      .json({ errors: { username: [ERROR_MESSAGES.REQUIRED] } });
   }
   next();
 };
@@ -84,12 +86,6 @@ const validatarticle = (req: Request, res: Response, next: NextFunction) => {
   const errors: { [key: string]: string[] } = {};
 
   const { title, description, body, tagList } = req.body.article || {};
-
-  console.log("VALIDATION DATA:");
-  console.log("title:", title);
-  console.log("description:", description);
-  console.log("body:", body);
-  console.log("tagList:", tagList);
 
   if (!title) {
     errors.title = [ERROR_MESSAGES.REQUIRED];
@@ -102,10 +98,8 @@ const validatarticle = (req: Request, res: Response, next: NextFunction) => {
   if (!body) {
     errors.body = [ERROR_MESSAGES.REQUIRED];
   }
-
-  if (Object.keys(errors).length > 0) {
-    console.log("heellllll");
-    return res.status(422).json({ errors });
+  if (sendValidationErrors(res, errors)) {
+    return;
   }
 
   next();

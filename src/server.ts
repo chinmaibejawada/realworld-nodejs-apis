@@ -5,6 +5,7 @@ import userRouter from "./routes/userRouters";
 import env from "./config/env";
 import profileRouter from "./routes/profileRoutes";
 import articleRouter from "./routes/articleRoutes";
+import tagRouter from "./routes/tagRoutes";
 import "./models/associations";
 
 const app = express();
@@ -15,6 +16,7 @@ app.use("/api", authrouter);
 app.use("/api", userRouter);
 app.use("/api", profileRouter);
 app.use("/api", articleRouter);
+app.use("/api", tagRouter);
 
 const startServer = async () => {
   try {

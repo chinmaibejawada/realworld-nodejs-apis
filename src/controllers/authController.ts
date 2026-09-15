@@ -1,10 +1,16 @@
-import { Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
 import User from "../models/authModel";
 import { Op } from "sequelize";
 import { generateToken } from "../utils/jwt";
 import { ERROR_MESSAGES } from "../constants/messages";
-
-const register = async (req: Request, res: Response) => {
+const getUserResponse = (user: User, token: string) => ({
+  email: user.email,
+  token,
+  username: user.username,
+  bio: user.bio,
+  image: user.image,
+});
+const register = async (req: Request, res: Response, next: NextFunction) => {
   const { username, email, password } = req.body.user;
 
   try {
@@ -32,19 +38,13 @@ const register = async (req: Request, res: Response) => {
     });
     const token = generateToken(user.id);
     return res.status(201).json({
-      user: {
-        email: user.email,
-        token,
-        username: user.username,
-        bio: user.bio,
-        image: user.image,
-      },
+      user: getUserResponse(user, token),
     });
   } catch (error) {
-    return res.status(500).json({ message: "Internal server error" });
+    next(error);
   }
 };
-const login = async (req: Request, res: Response) => {
+const login = async (req: Request, res: Response, next: NextFunction) => {
   const { email, password } = req.body.user;
 
   try {
@@ -58,21 +58,17 @@ const login = async (req: Request, res: Response) => {
     }
     const token = generateToken(user.id);
     res.status(200).json({
-      user: {
-        email: user?.email,
-        token,
-        username: user?.username,
-        bio: user?.bio,
-        image: user?.image,
-      },
+      user: getUserResponse(user, token),
     });
-  } catch {
-    res.status(500).json({
-      message: ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
-    });
+  } catch (error) {
+    next(error);
   }
 };
-const getCurrentUser = async (req: Request, res: Response) => {
+const getCurrentUser = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
   try {
     const userId = res.locals.userId;
 
@@ -87,21 +83,16 @@ const getCurrentUser = async (req: Request, res: Response) => {
     }
 
     return res.status(200).json({
-      user: {
-        email: user.email,
-        token: req.headers.authorization?.split(" ")[1],
-        username: user.username,
-        bio: user.bio,
-        image: user.image,
-      },
+      user: getUserResponse(
+        user,
+        req.headers.authorization?.split(" ")[1] ?? "",
+      ),
     });
   } catch (error) {
-    return res.status(500).json({
-      message: ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
-    });
+    next(error);
   }
 };
-const updateUser = async (req: Request, res: Response) => {
+const updateUser = async (req: Request, res: Response, next: NextFunction) => {
   const { email, username, password, bio, image } = req.body.user;
 
   try {
@@ -133,18 +124,13 @@ const updateUser = async (req: Request, res: Response) => {
     });
 
     return res.status(200).json({
-      user: {
-        email: user.email,
-        token: req.headers.authorization?.split(" ")[1],
-        username: user.username,
-        bio: user.bio,
-        image: user.image,
-      },
+      user: getUserResponse(
+        user,
+        req.headers.authorization?.split(" ")[1] ?? "",
+      ),
     });
   } catch (error) {
-    return res.status(500).json({
-      message: ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
-    });
+    next(error);
   }
 };
 export { register, login, getCurrentUser, updateUser };

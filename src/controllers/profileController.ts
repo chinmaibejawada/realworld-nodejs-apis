@@ -5,7 +5,7 @@ import Follow from "../models/followModel";
 
 import { ERROR_MESSAGES } from "../constants/messages";
 
-const sendProfileResponse = (res: Response, following: boolean, user: any) => {
+const sendProfileResponse = (res: Response, following: boolean, user: User) => {
   return res.status(200).json({
     profile: {
       username: user?.username,
@@ -16,14 +16,10 @@ const sendProfileResponse = (res: Response, following: boolean, user: any) => {
   });
 };
 
-const findUserByUsername = async (username: string) => {
-  const user = await User.findOne({
-    where: {
-      username,
-    },
+const findUserByUsername = (username: string) => {
+  return User.findOne({
+    where: { username },
   });
-
-  return user;
 };
 
 const getprofile = async (req: Request, res: Response, next: NextFunction) => {
@@ -42,11 +38,7 @@ const getprofile = async (req: Request, res: Response, next: NextFunction) => {
 
     return sendProfileResponse(res, false, user);
   } catch (error) {
-    console.error("GET PROFILE ERROR:", error);
-
-    return res.status(500).json({
-      message: ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
-    });
+    next(error);
   }
 };
 
@@ -55,22 +47,12 @@ const folllowUser = async (req: Request, res: Response, next: NextFunction) => {
 
   try {
     const userId = res.locals.userId;
-    console.log("Logged-in user ID:", userId);
-    console.log("User to follow:", username);
     const user = await findUserByUsername(username);
 
     if (!user) {
       return res.status(404).json({
         errors: {
           profile: [ERROR_MESSAGES.NOT_FOUND],
-        },
-      });
-    }
-
-    if (Number(userId) === Number(user.id)) {
-      return res.status(400).json({
-        errors: {
-          profile: ["You cannot follow yourself"],
         },
       });
     }
@@ -87,21 +69,11 @@ const folllowUser = async (req: Request, res: Response, next: NextFunction) => {
         follower_id: userId,
         following_id: user.id,
       });
-
-      console.log("FOLLOW CREATED");
-      console.log("follower_id:", userId);
-      console.log("following_id:", user.id);
-    } else {
-      console.log("ALREADY FOLLOWING");
     }
 
     return sendProfileResponse(res, true, user);
   } catch (error) {
-    console.error("FOLLOW USER ERROR:", error);
-
-    return res.status(500).json({
-      message: ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
-    });
+    next(error);
   }
 };
 const unfollowUser = async (
@@ -113,10 +85,6 @@ const unfollowUser = async (
 
   try {
     const userId = res.locals.userId;
-
-    console.log("Logged-in user ID:", userId);
-    console.log("User to unfollow:", username);
-
     const user = await findUserByUsername(username);
 
     if (!user) {
@@ -136,21 +104,11 @@ const unfollowUser = async (
 
     if (existingFollow) {
       await existingFollow.destroy();
-
-      console.log("FOLLOW DELETED");
-      console.log("follower_id:", userId);
-      console.log("following_id:", user.id);
-    } else {
-      console.log("NOT FOLLOWING");
     }
 
     return sendProfileResponse(res, false, user);
   } catch (error) {
-    console.error("UNFOLLOW USER ERROR:", error);
-
-    return res.status(500).json({
-      message: ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
-    });
+    next(error);
   }
 };
 
